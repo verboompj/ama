@@ -61,13 +61,13 @@ The [prototype collection](./prototypes/README.md) holds interactive journey dra
 The [farmer journey draft](./prototypes/farmer-journey/README.md) adds a self-contained
 clickable UX walkthrough using the Field & File logo and synthetic case data.
 
-The maintained 28-slide
-[Ministry presentation](./presentations/field-and-file/ministry-of-agriculture-v4.pptx)
-separates the customer proposal (slides 1-17) from **Part 2: Engineering the solution**
-(slides 18-28), covering architecture, decision flows, compliance scope, delivery
-roles, logging, evidence overhead and human arbitration of conflicting agent advice.
-The final slide adds an indicative full-solution Azure budget and annual allocation
-per farmer, with usage scenarios, explicit unquoted allowances and sources in notes.
+The latest included deck is
+**[Field & File - Agentic CAP Verification](./presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification.pptx)**.
+The earlier [Ministry presentation (v4)](./presentations/field-and-file/ministry-of-agriculture-v4.pptx)
+remains available as a reference, alongside the
+[separate HTML companion](./presentations/field-and-file/index.html).
+The latest PowerPoint file is rights-protected; its slide content has not been
+verified against the repository documentation.
 
 The [Azure delivery team](./docs/delivery/README.md) defines nine development agents,
 shared repository skills, a staged task backlog, and explicit architecture-to-Bicep
@@ -157,7 +157,8 @@ the technical PoC does not claim certification or waive applicable obligations.
 │       └── index.html       # Self-contained interactive UX draft
 ├── presentations/           # Maintained presentation assets
 │   └── field-and-file/
-│       ├── ministry-of-agriculture-v4.pptx # Current 28-slide presentation
+│       ├── Field & File - Agentic CAP Verification.pptx # Latest deck; rights-protected
+│       ├── ministry-of-agriculture-v4.pptx # Earlier 28-slide Ministry presentation
 │       └── index.html       # Existing separate unversioned HTML companion
 └── assets/                  # Repository media (logo, etc.)
 ```
