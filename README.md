@@ -11,6 +11,19 @@
 
 ---
 
+## Repository Index
+
+| Start here | What it contains |
+|---|---|
+| [Case overview](case/README.md) | Whole-case visual and scope boundaries |
+| [Current example presentation: Field & File 1.1](presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.1.pptx) | 22-slide walkthrough of the case, proposed solution, architecture, business case and staged pilot |
+| [CAP, claims and controls glossary](docs/delivery/cap-claims-and-controls.md) | Domain terms and acronyms |
+| [Claim and payment calendar](docs/research/cap-claim-and-payment-calendar.md) | Annual cycle, target timeline and payment measures |
+| [Architecture index](docs/architecture/README.md) | Proposed architecture, decision flows and editable diagrams |
+| [Farmer journey prototype](prototypes/farmer-journey/README.md) | Clickable journey using synthetic data |
+| [Development approach](#development-approach) and [delivery team](docs/delivery/README.md) | Spec-driven process, agent roles, skills and prompts |
+| [Implementation status](#current-implementation-status) and [work-package ledger](delivery/releases/WP-001/ledger.md) | Foundation evidence, blockers and remaining gates |
+
 ## Purpose
 
 This repository is built around **Case Study 47**: a capstone case brief describing an
@@ -61,13 +74,15 @@ The [prototype collection](./prototypes/README.md) holds interactive journey dra
 The [farmer journey draft](./prototypes/farmer-journey/README.md) adds a self-contained
 clickable UX walkthrough using the Field & File logo and synthetic case data.
 
-The archived 28-slide
-[Ministry presentation](./presentations/field-and-file/old/ministry-of-agriculture-v4.pptx)
-separates the customer proposal (slides 1-17) from **Part 2: Engineering the solution**
-(slides 18-28), covering architecture, decision flows, compliance scope, delivery
-roles, logging, evidence overhead and human arbitration of conflicting agent advice.
-The final slide adds an indicative full-solution Azure budget and annual allocation
-per farmer, with usage scenarios, explicit unquoted allowances and sources in notes.
+The current 22-slide example,
+[Field & File - Agentic CAP Verification 1.1](./presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.1.pptx),
+covers the current process, proposed service journey, five runtime agent roles,
+evidence and human authority, Azure architecture, business case, indicative operating
+cost and staged-pilot proposal. Earlier decks, including the
+[28-slide Ministry presentation](./presentations/field-and-file/old/ministry-of-agriculture-v4.pptx),
+are retained in the [presentation archive](./presentations/field-and-file/old/).
+The [HTML companion](./presentations/field-and-file/index.html) is a separate,
+unversioned presentation, not an export of the current PowerPoint.
 
 The [Azure delivery team](./docs/delivery/README.md) defines nine development agents,
 shared repository skills, a staged task backlog, and explicit architecture-to-Bicep
@@ -139,8 +154,8 @@ the technical PoC does not claim certification or waive applicable obligations.
 ├── AGENTS.md                # Shared engineering-agent instructions
 ├── .github/
 │   ├── agents/              # Nine native Copilot agent profiles
-│   ├── skills/              # Reusable repository-local procedures
-│   └── prompts/             # Explicit phase entry points
+│   ├── skills/              # Eight reusable repository-local procedures
+│   └── prompts/             # Twelve explicit phase entry points
 ├── delivery/                # Operating contracts, checks & plans (see README.md)
 │   ├── releases/            # Work-package records; directory presence is not approval
 │   │   └── WP-001/          # Foundation design release, implementation & blocked checks
@@ -157,22 +172,25 @@ the technical PoC does not claim certification or waive applicable obligations.
 │   ├── casestudy/           # Participant case understanding & design questions
 │   └── rubrik/              # Original assessment rubric (Markdown & Word)
 ├── docs/
-│   ├── architecture/        # Proposed AI solution architecture (AKS + Azure AI services)
+│   ├── architecture/        # Architecture index; Foundry agents, AKS services & Azure ML
 │   ├── copernicus/          # Copernicus data/services/tools inventory
-│   ├── delivery/            # Team usage, role catalogue & context guides
+│   ├── delivery/            # Team usage, role catalogue, context & CAP glossary
+│   │   └── cap-claims-and-controls.md # Domain terms and acronyms
 │   ├── deployment/
 │   │   └── process/         # Reference screenshots; not deployment evidence
 │   ├── Persona/             # Role-based personas, requirements & journeys
 │   ├── regulatory-compliance/ # Regulatory & legal framework summaries
 │   └── research/            # Supporting research notes
+│       └── cap-claim-and-payment-calendar.md # Annual and target payment timelines
 ├── prototypes/              # Interactive drafts, not production applications
 │   ├── README.md            # Prototype catalogue
 │   └── farmer-journey/
 │       ├── README.md        # Prototype guide
 │       └── index.html       # Self-contained interactive UX draft
-├── presentations/           # Maintained presentation assets
+├── presentations/           # Current example deck, HTML companion & archives
 │   └── field-and-file/
-│       ├── old/             # Archived presentations, including ministry-of-agriculture-v4.pptx
+│       ├── Field & File - Agentic CAP Verification 1.1.pptx # Current 22-slide example
+│       ├── old/             # Previous CAP deck and ministry-of-agriculture-v4.pptx
 │       └── index.html       # Existing separate unversioned HTML companion
 └── assets/                  # Repository media (logo, etc.)
 ```
