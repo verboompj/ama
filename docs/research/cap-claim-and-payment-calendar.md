@@ -45,6 +45,63 @@ previous autumn; spring crops may be harvested before or after advance payments 
 The system must therefore use scheme-year and crop-calendar logic rather than assuming
 one universal “sow, harvest, pay” sequence.
 
+### 2.1 Proposed Target-State Timeline
+
+**Target direction:** complete checks and resolve discrepancies during the season
+so valid claims reach earlier lawful payment batches, including earlier settlement
+of the final balance. The case ambition is **payments two months earlier**, not a
+new legal payment window.
+
+This is a proposed operating timeline, not a measured result or an approved promise
+to settle every claim by a fixed month. Activities depend on each intervention's
+evidence dates and controls.
+
+```mermaid
+timeline
+    title Proposed target state - earlier readiness and final settlement
+    section Claim year
+        Spring : Farmer checks parcels and submits claim
+               : Pre-checks identify correctable issues early
+        Spring-autumn : Monitor as evidence becomes available
+                      : Resolve discrepancies with farmers during the season
+                      : Complete required independent controls when appropriate
+        From 16 October : Pay eligible advances once authorised and sufficiently checked
+        From 1 December : Settle final balances in earlier lawful batches where ready
+                        : Confirm actual settlement and reconcile records
+    section Following year
+        January-June : Complete remaining cases as evidence and controls permit
+                     : Resolve contested cases with due process
+        By 30 June : Normal payment-window deadline, not the desired routine payment date
+```
+
+#### What "Two Months Earlier" Would Look Like
+
+For a delayed final-balance cohort, the intended shift can be illustrated as:
+
+```mermaid
+flowchart LR
+    subgraph TARGET["Illustrative target - not an approved cohort deadline"]
+        direction LR
+        T1["December<br/>Required checks and final calculation complete"]
+        T2["January<br/>Final balance settled and reconciled"]
+        T1 --> T2
+    end
+    subgraph BASELINE["Illustrative baseline - not measured agency performance"]
+        direction LR
+        B1["January-February<br/>Outstanding checks or backlog"]
+        B2["March<br/>Final balance settled and reconciled"]
+        B1 --> B2
+    end
+    T2 -. "Two months earlier for the same cohort" .-> B2
+```
+
+**Still to be agreed:** the measured baseline by cohort and intervention, the share
+of claims/value expected to improve, and the target final-settlement dates. The
+January/March comparison is illustrative only. Receiving 90% of the final eligible
+amount is a separate proposed liquidity measure, not proof of final settlement.
+See [Section 6](#6-interpreting-the-case-target-payment-two-months-earlier) for
+baseline and KPI definitions.
+
 ## 3. Relationship Between Farm Events and Payment
 
 | Farm or administrative event | Payment meaning |
