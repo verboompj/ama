@@ -47,9 +47,17 @@ one universal “sow, harvest, pay” sequence.
 
 ### 2.1 Target Annual Cycle
 
-The target is to complete checks and resolve discrepancies during the season,
-bringing final-balance settlement **two months earlier than the comparable
-baseline**, within the existing legal payment window.
+**Stretch target: fully settle 95% of eligible claims by 31 December of the claim
+year.** Complete checks and resolve discrepancies during the season so final
+balances can be paid when the normal balance-payment window opens in December.
+Fully settled means the final balance has actually been paid and reconciled, not
+merely authorised.
+
+This is a target ambition, not demonstrated performance. Track the remaining cases
+separately and complete them as soon as the required evidence, controls and due
+process permit. Retain all cohorts in reporting so difficult cases are not hidden.
+Measure the original **two-month improvement** separately against historical
+payment dates; it is not calculated from the June legal deadline.
 
 ```mermaid
 timeline
@@ -61,8 +69,9 @@ timeline
     During season : Resolve discrepancies and complete required controls as evidence becomes available
     From 16 October : Eligible advances enter the earliest lawful batches
     From 1 December : Final balances enter earlier lawful batches after required controls
-    Final settlement : Target two months earlier than the comparable baseline
-                     : Confirm actual settlement and reconcile records
+    By 31 December : Stretch target - 95% of eligible claims fully settled
+                   : Actual final-balance payment confirmed and reconciled
+    January-June next year : Complete remaining cases as required controls and due process permit
     By 30 June next year : Normal EU payment-window deadline remains unchanged
 ```
 
@@ -245,6 +254,8 @@ already receive a timely advance but wait too long for the remaining balance.
 
 Primary operational measures should therefore include:
 
+- percentage of eligible claims fully settled by 31 December, with a stretch target
+  of 95%; report outstanding cases and reasons alongside this measure;
 - percentage of eligible farmers receiving an advance by 31 October;
 - percentage of the final eligible amount paid by 31 December;
 - median date on which each farmer has received at least 90% of the final eligible
