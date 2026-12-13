@@ -92,6 +92,21 @@ data/model quality and reproducibility. The
 [first implementation slice](delivery/first-implementation-slice.md) defines
 the proposed public-data crop-evidence target and decisions needed before execution.
 
+## Development Approach
+
+This repository uses a **custom spec-driven, agent-assisted engineering process**
+built on GitHub Copilot custom agents, repository skills and phase prompts.
+Requirements, reviewed designs and approved plans guide implementation, followed
+by independent validation and human release decisions. Coordination and gates are
+procedural, not automatically enforced.
+
+It does not currently use GitHub Spec Kit or Microsoft Agent Framework. The
+proposed customer runtime uses Foundry Agent Service, separately from the
+development-agent tooling.
+
+See [Multi-Agent Framework and Orchestration](delivery/multi-agent-framework.md)
+for the coordinator-led specialist model, handoffs and evidence gates.
+
 ## Current Implementation Status
 
 **WP-001 is an ARM-only, non-production technical-validation PoC, not a compliant
