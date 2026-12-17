@@ -1,0 +1,12 @@
+component,monthly_eur,annual_eur,design_basis
+Platform and private networking,3000,36000,"Private AKS: 2 system and 4 application D4as_v5 nodes; Azure Firewall Standard; VPN/DNS/private endpoints; registry and Key Vault. Firewall has EUR 12000 within this line, not an extra charge."
+Data and evidence services,3000,36000,"Storage and backup; case SQL; Service Bus; Azure AI Search; operational telemetry. Security-log ingestion is assigned to Sentinel, not charged again here."
+Foundry agents and models,3000,36000,"Hosted agent runtime; 4 million model calls/year; 4000 input and 800 output tokens/call; embeddings. Compact model for 80% of calls and larger model for 20%."
+Azure Machine Learning,1000,12000,"CPU-first crop training and batch scoring for 1 million parcels and 12 observation windows/year; two model refreshes."
+Application Gateway and WAF,1000,12000,"One WAF_v2 ingress tier; 40 average capacity units; TLS to the private AKS application ingress; peak-capacity headroom."
+API Management AI gateway,1000,12000,"One Standard v2 unit; 10 million requests/year; Entra token checks, backend managed identity, quotas and route policies."
+Microsoft Sentinel,1500,18000,"300 GB/month of security telemetry; SIEM analytics, retention and response automation; separate from operational application logs."
+Microsoft Defender for Cloud,1000,12000,"Selected container, storage, database and AI protection capabilities; malware scanning and posture management."
+Microsoft Entra ID P2,2175,26100,"250 agency staff at a case rate of EUR 8.70/user/month; Conditional Access, PIM and identity protection. Farmer national eID is separate."
+AI safety and evaluation,300,3600,"Additional Content Safety/document checks and grounding/regression evaluation. Built-in model filtering is already in the Foundry allocation."
+Nonproduction and recovery,3025,36300,"EUR 12000 development/test plus EUR 24300 recovery copies and standby capacity. Production resources above are not counted again."

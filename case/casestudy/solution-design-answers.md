@@ -9,6 +9,13 @@ This document provides a defensible proposed answer to the open questions for Ca
 
 It is not a substitute for legal, procurement, security, or accreditation sign-off.
 
+For the implementation-cost breakdown, operating envelope, ROI scenarios,
+Microsoft services, Microsoft funding options, adoption plan and Cloud Accelerate
+Factory support, use the
+[investment, benefits and adoption case](business-case.md). Its user-supplied
+targets and proposed financial assumptions are not measured benefits or funding
+approval; the original case brief remains unchanged.
+
 ---
 
 ## 1. Executive Case for Change

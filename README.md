@@ -16,7 +16,8 @@
 | Start here | What it contains |
 |---|---|
 | [Case overview](case/README.md) | Whole-case visual and scope boundaries |
-| [Current example presentation: Field & File 1.1](presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.1.pptx) | 22-slide walkthrough of the case, proposed solution, architecture, business case and staged pilot |
+| [Current example presentation: Field & File 1.2](presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.2.pptx) | 28-slide walkthrough, including two Azure-icon security diagrams, cloud and build costs, consolidated TCO/ROI, Microsoft funding options, adoption and Cloud Accelerate Factory |
+| [Investment, benefits and adoption case](case/casestudy/business-case.md) | EUR 680k build, EUR 240k/year cloud and security, EUR 690k/year whole-service operation, ROI and adoption |
 | [CAP, claims and controls glossary](docs/delivery/cap-claims-and-controls.md) | Domain terms and acronyms |
 | [Claim and payment calendar](docs/research/cap-claim-and-payment-calendar.md) | Annual cycle, target timeline and payment measures |
 | [Architecture index](docs/architecture/README.md) | Proposed architecture, decision flows and editable diagrams |
@@ -74,11 +75,21 @@ The [prototype collection](./prototypes/README.md) holds interactive journey dra
 The [farmer journey draft](./prototypes/farmer-journey/README.md) adds a self-contained
 clickable UX walkthrough using the Field & File logo and synthetic case data.
 
-The current 22-slide example,
-[Field & File - Agentic CAP Verification 1.1](./presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.1.pptx),
+The current 28-slide example,
+[Field & File - Agentic CAP Verification 1.2](./presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.2.pptx),
 covers the current process, proposed service journey, five runtime agent roles,
-evidence and human authority, Azure architecture, business case, indicative operating
-cost and staged-pilot proposal. Earlier decks, including the
+evidence and human authority, Azure architecture and staged-pilot proposal. Its
+[expanded business case](case/casestudy/business-case.md) adds a EUR 680k/eight-month
+build breakdown, complete security-inclusive operating budget, combined three-year TCO/ROI,
+Microsoft funding options, adoption and Cloud Accelerate Factory. Two proposed Azure-icon security
+diagrams cover workload/AI gateway/grounding controls and platform protection.
+The selected fictional-case budget includes the security stack: EUR 240k/year
+cloud/security within EUR 690k/year whole-service operation. The 95% corrections
+reduction is the benefit target. Microsoft funding and Factory support target a
+combined 20% build-cost offset (EUR 136k), pending approval. Gross TCO and ROI
+remain before funding.
+[Version 1.1](./presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.1.pptx)
+is preserved unchanged. Earlier decks, including the
 [28-slide Ministry presentation](./presentations/field-and-file/old/ministry-of-agriculture-v4.pptx),
 are retained in the [presentation archive](./presentations/field-and-file/old/).
 The [HTML companion](./presentations/field-and-file/index.html) is a separate,
@@ -189,7 +200,8 @@ the technical PoC does not claim certification or waive applicable obligations.
 │       └── index.html       # Self-contained interactive UX draft
 ├── presentations/           # Current example deck, HTML companion & archives
 │   └── field-and-file/
-│       ├── Field & File - Agentic CAP Verification 1.1.pptx # Current 22-slide example
+│       ├── Field & File - Agentic CAP Verification 1.2.pptx # Current 28-slide example
+│       ├── Field & File - Agentic CAP Verification 1.1.pptx # Preserved prior version
 │       ├── old/             # Previous CAP deck and ministry-of-agriculture-v4.pptx
 │       └── index.html       # Existing separate unversioned HTML companion
 └── assets/                  # Repository media (logo, etc.)
