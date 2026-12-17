@@ -88,6 +88,9 @@ cloud/security within EUR 690k/year whole-service operation. The 95% corrections
 reduction is the benefit target. Microsoft funding and Factory support target a
 combined 20% build-cost offset (EUR 136k), pending approval. Gross TCO and ROI
 remain before funding.
+The delivery roadmap connects the eight-month build to CAP baselining, secure
+parcel evidence, connected claims and service readiness, with a full claim-cycle
+pilot before national expansion.
 [Version 1.1](./presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.1.pptx)
 is preserved unchanged. Earlier decks, including the
 [28-slide Ministry presentation](./presentations/field-and-file/old/ministry-of-agriculture-v4.pptx),
