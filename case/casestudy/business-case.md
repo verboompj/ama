@@ -62,7 +62,7 @@ complete meter-by-meter retail calculation or a P95 forecast.
 | Workstream | Hours | Cost at EUR 120/hour |
 |---|---:|---:|
 | Discovery, process and benefits baseline | 400 | EUR 48,000 |
-| Architecture, CAF and platform foundation | 650 | EUR 78,000 |
+| Architecture, landing zone and platform foundation | 650 | EUR 78,000 |
 | Copernicus, data engineering and Azure ML | 1,000 | EUR 120,000 |
 | Applications, agents and agency integrations | 1,600 | EUR 192,000 |
 | Security, privacy, testing and assurance | 650 | EUR 78,000 |
