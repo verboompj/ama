@@ -47,10 +47,13 @@ jobs:
       EVIDENCE_CLIENT_ID: ${{ vars.EVIDENCE_CLIENT_ID }}
       SCORING_CLIENT_ID: ${{ vars.SCORING_CLIENT_ID }}
       BFF_CLIENT_ID: ${{ vars.BFF_CLIENT_ID }}
-      # Isolate Azure/Docker cached credentials on the private runner.
-      AZURE_CONFIG_DIR: ${{ runner.temp }}/ama-azure-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.stage }}
-      DOCKER_CONFIG: ${{ runner.temp }}/ama-docker-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      # Isolate Azure/Docker cached credentials on the runner (runner context is step-level only).
+      - name: Isolate CLI credential directories
+        shell: bash
+        run: |
+          echo "AZURE_CONFIG_DIR=$RUNNER_TEMP/ama-azure-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.stage }}" >> "$GITHUB_ENV"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/ama-docker-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_ENV"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, API verified
         continue-on-error: ${{ inputs.what-if-only }}
         with:
