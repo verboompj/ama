@@ -112,7 +112,7 @@ module nsgs 'br/public:avm/res/network/network-security-group:0.5.4' = [for suff
   }
 }]
 
-var pipNames = ['fw', 'nat', 'vpn']
+var pipNames = ['nat', 'vpn']
 module publicIps 'br/public:avm/res/network/public-ip-address:0.13.0' = [for suffix in pipNames: {
   name: 'pip-${suffix}'
   params: {
@@ -137,7 +137,7 @@ module nat 'br/public:avm/res/network/nat-gateway:2.1.1' = {
     natGatewaySku: 'Standard'
     availabilityZone: 1
     idleTimeoutInMinutes: 5
-    publicIpResourceIds: [publicIps[1].outputs.resourceId]
+    publicIpResourceIds: [publicIps[0].outputs.resourceId]
   }
 }
 
@@ -146,7 +146,7 @@ var earlySubnets = [
   { name: 'snet-private-endpoints', cidr: addressPlan.privateEndpointsSubnetCidr, nsg: null, nat: null, delegation: null, pePolicies: 'Disabled' }
   { name: 'snet-dns-inbound', cidr: addressPlan.dnsInboundSubnetCidr, nsg: null, nat: null, delegation: 'Microsoft.Network/dnsResolvers', pePolicies: null }
   { name: 'GatewaySubnet', cidr: addressPlan.gatewaySubnetCidr, nsg: null, nat: null, delegation: null, pePolicies: null }
-  { name: 'AzureFirewallSubnet', cidr: addressPlan.firewallSubnetCidr, nsg: null, nat: nat.outputs.resourceId, delegation: null, pePolicies: null }
+  { name: 'AzureFirewallSubnet', cidr: addressPlan.firewallSubnetCidr, nsg: null, nat: null, delegation: null, pePolicies: null }
 ]
 module earlySubnetModules 'br/public:avm/res/network/virtual-network/subnet:0.2.0' = [for i in range(0, 5): {
   name: 'subnet-early-${i}'
@@ -278,48 +278,6 @@ module firewallPolicy 'br/public:avm/res/network/firewall-policy:0.3.6' = {
     ]
   }
 }
-module firewall 'br/public:avm/res/network/azure-firewall:0.11.1' = {
-  name: 'firewall'
-  params: {
-    name: 'afw-ama-poc-sec'
-    location: location
-    tags: tags
-    enableTelemetry: false
-    azureSkuTier: 'Standard'
-    availabilityZones: [1]
-    virtualNetworkResourceId: vnet.outputs.resourceId
-    publicIPResourceID: publicIps[0].outputs.resourceId
-    firewallPolicyId: firewallPolicy.outputs.resourceId
-    enableManagementNic: false
-    diagnosticSettings: [
-      {
-        name: 'diag-ama-poc-sec-fw'
-        workspaceResourceId: workspaceResourceId
-        logAnalyticsDestinationType: 'AzureDiagnostics'
-        logCategoriesAndGroups: [
-          { category: 'AzureFirewallApplicationRule' }
-          { category: 'AzureFirewallNetworkRule' }
-        ]
-        metricCategories: []
-      }
-    ]
-  }
-  // The AVM derives this subnet ID; an explicit dependency waits for its owner.
-  dependsOn: [earlySubnetModules]
-}
-module routeTable 'br/public:avm/res/network/route-table:0.5.0' = {
-  name: 'node-route-table'
-  params: {
-    name: 'rt-ama-poc-sec-aks'
-    location: location
-    tags: tags
-    enableTelemetry: false
-    disableBgpRoutePropagation: false
-    routes: [
-      { name: 'default-egress', properties: { addressPrefix: '0.0.0.0/0', nextHopType: 'VirtualAppliance', nextHopIpAddress: firewall.outputs.privateIp } }
-    ]
-  }
-}
 var nodeSubnets = [
   { name: 'snet-aks-system', cidr: addressPlan.systemSubnetCidr, nsg: nsgs[0].outputs.resourceId }
   { name: 'snet-aks-user', cidr: addressPlan.userSubnetCidr, nsg: nsgs[1].outputs.resourceId }
@@ -331,7 +289,7 @@ module nodeSubnetModules 'br/public:avm/res/network/virtual-network/subnet:0.2.0
     virtualNetworkName: vnet.outputs.name
     addressPrefix: nodeSubnets[i].cidr
     networkSecurityGroupResourceId: nodeSubnets[i].nsg
-    routeTableResourceId: routeTable.outputs.resourceId
+    natGatewayResourceId: nat.outputs.resourceId
     defaultOutboundAccess: false
     enableTelemetry: false
   }
@@ -377,7 +335,7 @@ resource vpn 'Microsoft.Network/virtualNetworkGateways@2025-01-01' = {
         properties: {
           privateIPAllocationMethod: 'Dynamic'
           subnet: { id: earlySubnetModules[3].outputs.resourceId }
-          publicIPAddress: { id: publicIps[2].outputs.resourceId }
+          publicIPAddress: { id: publicIps[1].outputs.resourceId }
         }
       }
     ]
@@ -421,9 +379,8 @@ output subnetIds SubnetIds = {
   firewall: earlySubnetModules[4].outputs.resourceId
 }
 output zoneIds ZoneIds = { aks: privateZones[0].outputs.resourceId, acr: privateZones[1].outputs.resourceId, vault: privateZones[2].outputs.resourceId }
-output firewallPrivateIp string = firewall.outputs.privateIp
-output natPublicIp string = publicIps[1].outputs.ipAddress
+output natPublicIp string = publicIps[0].outputs.ipAddress
 output vpnGatewayId string = vpn.id
-output vpnPublicIp string = publicIps[2].outputs.ipAddress
+output vpnPublicIp string = publicIps[1].outputs.ipAddress
 output dnsResolverId string = resolver.outputs.resourceId
 output dnsInboundConfiguredIp string = addressPlan.dnsInboundConfiguredIp

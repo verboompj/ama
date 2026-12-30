@@ -60,7 +60,7 @@ resource cluster 'Microsoft.ContainerService/managedClusters@2026-03-01' = {
       networkPolicy: 'cilium'
       ipFamilies: ['IPv4']
       loadBalancerSku: 'standard'
-      outboundType: 'userDefinedRouting'
+      outboundType: 'userAssignedNATGateway'
       podCidr: '172.25.0.0/20'
       serviceCidr: '172.26.0.0/24'
       dnsServiceIP: '172.26.0.10'
