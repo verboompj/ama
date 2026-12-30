@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: case-api
+  namespace: ama-pilot
+  annotations:
+    azure.workload.identity/client-id: "${CASE_CLIENT_ID}"
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cases
+  namespace: ama-pilot
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: managed-csi
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: case-api
+  namespace: ama-pilot
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: case-api}
+  template:
+    metadata:
+      labels:
+        app: case-api
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: case-api
+      nodeSelector: {kubernetes.azure.com/mode: user}
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: api
+          image: "${ACR_LOGIN_SERVER}/ama/case-api:${APP_TAG}"
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          envFrom: [{configMapRef: {name: pilot-settings}}]
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 300m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          readinessProbe: {httpGet: {path: /healthz, port: 8000}, initialDelaySeconds: 3}
+          livenessProbe: {httpGet: {path: /healthz, port: 8000}, initialDelaySeconds: 10}
+          volumeMounts: [{name: data, mountPath: /data}]
+      volumes: [{name: data, persistentVolumeClaim: {claimName: cases}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: case-api
+  namespace: ama-pilot
+spec:
+  type: ClusterIP
+  selector: {app: case-api}
+  ports: [{port: 8000, targetPort: 8000}]

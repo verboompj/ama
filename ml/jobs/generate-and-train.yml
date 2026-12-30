@@ -1,0 +1,29 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: synthetic-crop-features-v1
+experiment_name: synthetic-crop-pilot
+description: Synthetic features only; CPU fitted classifier; no external data acquisition.
+# Upload ml/ only. run.py adapts this directory to the local "ml" package name.
+code: ..
+command: python run.py --output "${{outputs.artifacts}}/run"
+compute: azureml:cpu-cluster
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:20240918.v1
+  conda_file: ../environment/conda.yml
+environment_variables:
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONHASHSEED: "4701"
+resources:
+  instance_count: 1
+limits:
+  timeout: 1800
+outputs:
+  artifacts:
+    type: uri_folder
+    mode: rw_mount
+tags:
+  data: synthetic-only
+  authority: non-authoritative
+  validation: pilot-advisory

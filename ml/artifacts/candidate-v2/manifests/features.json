@@ -1,0 +1,41 @@
+{
+  "asOfSemantics": "inclusive UTC end-of-day; acquisition AND availability <= cutoff; season starts March 1",
+  "availabilityCutoff": "equals asOf end-of-day; no retrospective future products",
+  "cutoffs": [
+    "2025-05-31",
+    "2025-06-30",
+    "2025-07-31",
+    "2025-09-30"
+  ],
+  "forbiddenPredictors": [
+    "target",
+    "targetConfidence",
+    "declaration",
+    "holdingId",
+    "analysisUnitId",
+    "geometryHash",
+    "labelSource"
+  ],
+  "missing": "JSON null -> train-fitted median imputation for logistic; native NaN for gradient boosting",
+  "order": [
+    "optical_count",
+    "radar_count",
+    "ndvi_mean",
+    "ndvi_max_so_far",
+    "ndvi_last",
+    "ndvi_change",
+    "ndvi_integral_so_far",
+    "ndre_mean",
+    "ndmi_mean",
+    "vv_mean",
+    "vh_mean",
+    "radar_change",
+    "cloud_fraction",
+    "missing_fraction",
+    "max_optical_gap_days",
+    "prefix_days",
+    "boundary_fraction"
+  ],
+  "transitions": "no future greenup/harvest inference; maximum and integral observed-so-far only",
+  "version": "seasonal-prefix-v1"
+}

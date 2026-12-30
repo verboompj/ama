@@ -143,7 +143,10 @@ coordinator records impact, obtains reviewers' confirmation of unaffected eviden
 and schedules required reruns. If final documentation changes code, configuration,
 contracts or security assertions, reopen relevant assurance before readiness.
 
-Required blockers prevent release. No automated security or legal finding can
+Required blockers prevent release, except in a user-designated POC/pilot package
+under the [advisory validation mode](multi-agent-framework.md#pilot--poc-advisory-validation-mode),
+where failed or exhausted checks are recorded as non-blocking advisory findings.
+No automated security or legal finding can
 be waived by the coordinator. Human approval records must be genuine and scoped;
 absence of objections is not approval.
 

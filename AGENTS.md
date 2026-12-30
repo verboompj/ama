@@ -92,5 +92,12 @@ Required evidence due at the current gate blocks that gate when missing; later-g
 checks stay explicitly pending. Use immutable committed references or the
 [snapshot protocol](delivery/releases/README.md#snapshot-protocol) for reviewed inputs.
 
+**Pilot/POC exception:** for a work package the user designates POC or pilot,
+the [advisory validation mode](delivery/multi-agent-framework.md#pilot--poc-advisory-validation-mode)
+applies. Validation is still performed and evidence recorded, but failed, missing
+or exhausted checks are non-blocking advisory findings; the blocking and
+stop-and-escalate rules above apply to production, regulated and real-data work.
+Azure scope, identity and authorisation boundaries are unchanged.
+
 Host permissions, tool approvals and scoped Azure identities enforce access.
 Review context and procedural-enforcement limitations are recorded with the evidence.

@@ -1,0 +1,17 @@
+{
+  "MIXED": "not simulated or supported; use UNKNOWN",
+  "OTHER": "heterogeneous synthetic residual class; not an out-of-distribution detector",
+  "authoritative": false,
+  "classes": [
+    "BARLEY",
+    "GRASS",
+    "MAIZE",
+    "OTHER",
+    "WHEAT"
+  ],
+  "nonPredictiveOutcomes": [
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+  ],
+  "version": "synthetic-crops-v1"
+}

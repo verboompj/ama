@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ama-pilot
+  labels:
+    app.kubernetes.io/part-of: ama-pilot
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pilot-settings
+  namespace: ama-pilot
+data:
+  PILOT_MODE: synthetic
+  AZURE_REGION: swedencentral
+  DATA_DIR: /data
+  CASE_API_URL: http://case-api:8000
+  EVIDENCE_API_URL: http://evidence-api:8000
+  SCORING_API_URL: http://scoring-adapter:8000
+  FOUNDRY_PROJECT_ENDPOINT: "${FOUNDRY_PROJECT_ENDPOINT}"
+  FOUNDRY_MODEL_DEPLOYMENT: "${FOUNDRY_MODEL_DEPLOYMENT}"
+  FOUNDRY_PROCESSING: Regional
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: internal-only
+  namespace: ama-pilot
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}

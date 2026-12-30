@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field &amp; File — synthetic pilot</title>
+<style>
+body{font:18px system-ui;max-width:850px;margin:2rem auto;padding:1rem;background:#f5f0e6;color:#1e2521}
+button,select,input,textarea{font:inherit;margin:.3rem;padding:.5rem;max-width:95%}
+button{background:#52734d;color:white;border:0;border-radius:.3rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:1rem}
+fieldset{margin-top:1rem}label{display:block}
+</style>
+<h1>Field &amp; File</h1>
+<p><strong>SYNTHETIC PILOT ONLY.</strong> Persona selection is not authentication or national eID.
+No actual entitlement, payment, malware certification or model inference.</p>
+<label>Pilot persona <select id="persona"><option>farmer-1</option><option>farmer-2</option><option>staff-1</option></select></label>
+<fieldset><legend>Farmer journey</legend>
+<button id="create">Create synthetic claim</button>
+<label>Case receipt ID <input id="caseId" size="38"></label>
+<button id="load">Load case</button><button id="submit">Submit for review</button>
+<label>Optional synthetic text evidence <textarea id="evidence">Synthetic field observation; GPS is provenance, not proof.</textarea></label>
+<button id="upload">Upload → pin manifest</button>
+<label>Evidence receipt ID <input id="evidenceId" size="38"></label>
+<p>A separate synthetic scanner step is required. Evidence remains quarantined until finalised.</p>
+<button id="finalise">Finalise → attach accepted evidence</button></fieldset>
+<fieldset><legend>Staff journey</legend>
+<button id="unknown">Request local crop scoring</button><button id="review">Request human review</button>
+<label>Human approval reference <input id="approval" placeholder="synthetic-control-review-1"></label>
+<label><input id="controls" type="checkbox"> I reviewed the required synthetic controls</label>
+<button id="approve">Record human approval</button>
+<button id="reconcile">Mock treasury reconciliation</button>
+<p>No agent can approve an outcome or execute payment. The mock does not transfer funds.</p></fieldset>
+<button id="guidance">Ask hosted assistant (offline fallback)</button>
+<h2>Server receipt / errors</h2><pre id="result" role="status" aria-live="polite">Ready.</pre>
+<script>
+let version=1;
+const $=id=>document.getElementById(id);
+async function call(path,method="GET",body){
+ const headers={"X-Pilot-Persona":$("persona").value,"X-Correlation-ID":crypto.randomUUID()};
+ if(method!=="GET"){headers["Content-Type"]="application/json";headers["Idempotency-Key"]=crypto.randomUUID()}
+ const r=await fetch(path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+ const value=await r.json();$("result").textContent=JSON.stringify(value,null,2);
+ if(!r.ok)throw Error(value.error?.message||"Request rejected");
+ return value;
+}
+const casePath=()=>"/api/cases/"+encodeURIComponent($("caseId").value);
+async function load(){const c=await call(casePath());version=c.version;return c}
+async function command(action,extra={}){await load();const c=await call(casePath()+"/commands","POST",{expectedVersion:version,action,reason:"Synthetic pilot operator action",...extra});version=c.version;return c}
+const actions={
+create:async()=>{const c=await call("/api/cases","POST",{analysisUnitId:"synthetic-parcel-1",geometryVersion:"v1",season:2026});$("caseId").value=c.id;version=c.version},
+load,submit:()=>command("submit"),review:()=>command("request_human_review"),
+approve:()=>command("approve",{controlsCompleted:$("controls").checked,approvalReference:$("approval").value}),
+unknown:async()=>{const c=await load();return call("/api/predictions","POST",{caseId:c.id,analysisUnitId:c.analysisUnitId,geometryVersion:c.geometryVersion,season:c.season,asOfDate:"2026-10-01",features:{}})},
+reconcile:async()=>{await load();return call(casePath()+"/treasury/mock-reconcile","POST",{expectedVersion:version,transactionReference:"MOCK-"+crypto.randomUUID(),status:"SETTLED_MOCK"})},
+upload:async()=>{
+ const bytes=new TextEncoder().encode($("evidence").value);
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ const sha256=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const e=await call("/api/evidence","POST",{caseId:$("caseId").value,manifestVersion:"1",objects:[{name:"observation.txt",version:"v1",size:bytes.length,sha256}]});
+ $("evidenceId").value=e.id;
+ await call("/api/evidence/"+e.id+"/objects","PUT",{name:"observation.txt",version:"v1",contentBase64:btoa(String.fromCharCode(...bytes))});
+ return call("/api/evidence/"+e.id+"/pin","POST",{});
+},
+finalise:async()=>{
+ const id=encodeURIComponent($("evidenceId").value);
+ await call("/api/evidence/"+id+"/finalise","POST",{});await load();
+ return call(casePath()+"/evidence","POST",{expectedVersion:version,evidenceId:$("evidenceId").value})
+},
+guidance:()=>call("/v1/guidance","POST",{caseId:$("caseId").value,question:"Explain next steps for this synthetic case."})
+};
+for(const [id,fn] of Object.entries(actions))$(id).onclick=()=>fn().catch(e=>{console.warn(e.message)});
+</script></html>

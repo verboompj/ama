@@ -333,6 +333,34 @@ Distinguish a retryable tool failure from a wrong design or failed acceptance
 criterion. Preserve checkpoints and actual results; never invent a successful
 response, legal approval or completed test to keep the process moving.
 
+### Pilot / POC Advisory Validation Mode
+
+Authorised by the requesting user on 30 December 2026 as separate engineering-setup
+maintenance. It applies only to a work package the user designates **POC or pilot**
+(non-production, synthetic or public data). It does not apply to production,
+regulated or real claimant/case data.
+
+In this mode:
+
+- Validation, review and test checks are still **performed and recorded** with their
+  actual `PASS`/`FAIL`/`BLOCKED`/`NOT RUN` results, commands, tool versions and
+  revisions. Evidence is captured, never fabricated or relabelled as a pass.
+- Failed, missing, `NOT RUN` or exhausted checks are **advisory findings**. They do
+  not block design release, implementation, pipeline creation, validation,
+  what-if or deployment, and exhaustion of the five-attempt ceiling does not stop
+  the flow or require escalation. Record the finding, owner and disposition and continue.
+- The coordinator may proceed autonomously through stages. The attempt counter is
+  still recorded but is informational; do not hide retries or misreport outcomes.
+- Authorisation is unaffected: Azure mutation, paid resources and GitHub Actions
+  need the user's recorded scope (target tenant/subscription, region, intent), and
+  credentials/secrets are never exposed. Advisory mode removes validation blocking,
+  not these scope/identity boundaries.
+- The final handoff lists every unresolved advisory finding so deployed state is
+  never described as validated beyond the evidence actually obtained.
+
+A package leaves advisory mode, and the blocking rules above resume, if the user
+re-designates it as non-pilot or the data/impact moves to production or real case data.
+
 For each check use `PASS`, `FAIL`, `BLOCKED`, `NOT RUN`, or justified
 `NOT APPLICABLE`. Required missing evidence due at the current gate cannot count as
 a pass. Later-gate checks stay `NOT RUN` and do not block earlier gates solely because

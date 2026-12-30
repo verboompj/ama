@@ -1,0 +1,10 @@
+using '../main.bicep'
+
+param location = 'swedencentral'
+param namePrefix = 'amaai'
+param environment = 'pilot'
+param workload = 'ama'
+param owner = 'paul.verboom'
+param costCenter = 'pilot'
+param principalId = ''
+param publicNetworkAccess = 'Enabled'

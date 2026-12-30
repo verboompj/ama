@@ -1,0 +1,30 @@
+{
+  "analysisUnitId": "synthetic-h0000-p0",
+  "asOfDate": "2025-09-30",
+  "features": {
+    "asOfDate": "2025-09-30",
+    "availabilityCutoff": "2025-09-30T23:59:59.999999+00:00",
+    "featureOrderVersion": "seasonal-prefix-v1",
+    "values": {
+      "boundary_fraction": 0.32657657657657657,
+      "cloud_fraction": 0.5315397720833334,
+      "max_optical_gap_days": 45.0,
+      "missing_fraction": 0.45833333333333337,
+      "ndmi_mean": 0.014808675384615385,
+      "ndre_mean": 0.08600392769230769,
+      "ndvi_change": -0.0062260900000000036,
+      "ndvi_integral_so_far": 45.21025341,
+      "ndvi_last": 0.05044094,
+      "ndvi_max_so_far": 0.45292936,
+      "ndvi_mean": 0.15787350692307692,
+      "optical_count": 13,
+      "prefix_days": 213.99999999998843,
+      "radar_change": -1.7984329699999968,
+      "radar_count": 22,
+      "vh_mean": -20.325227425,
+      "vv_mean": -12.86567927409091
+    }
+  },
+  "geometryVersion": "synthetic-grid-v1",
+  "season": 2025
+}

@@ -1,0 +1,120 @@
+name: Reusable pilot stage
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        required: true
+      what-if-only:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  stage:
+    name: ${{ inputs.stage }}
+    if: ${{ github.ref == 'refs/heads/main' && github.repository == 'verboompj/ama' }}
+    environment: pilot
+    runs-on: ${{ fromJSON(inputs.stage == 'app' && (vars.AMA_APP_RUNNER_LABELS || '["self-hosted","linux","x64","ama-pilot-private"]') || inputs.stage == 'ml' && (vars.AMA_ML_RUNNER_LABELS || '["ubuntu-latest"]') || '["ubuntu-latest"]') }}
+    timeout-minutes: 180
+    env:
+      AZURE_CORE_OUTPUT: none
+      AZURE_CORE_COLLECT_TELEMETRY: "no"
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AMA_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AMA_OPERATOR_PRINCIPAL_ID: ${{ vars.AMA_OPERATOR_PRINCIPAL_ID }}
+      AMA_OBSERVER_PRINCIPAL_ID: ${{ vars.AMA_OBSERVER_PRINCIPAL_ID }}
+      AMA_OPERATOR_PRINCIPAL_TYPE: ${{ vars.AMA_OPERATOR_PRINCIPAL_TYPE }}
+      AMA_OBSERVER_PRINCIPAL_TYPE: ${{ vars.AMA_OBSERVER_PRINCIPAL_TYPE }}
+      AMA_SSH_PUBLIC_KEY: ${{ vars.AMA_SSH_PUBLIC_KEY }}
+      AMA_ALERT_EMAIL: ${{ secrets.AMA_ALERT_EMAIL || vars.AMA_ALERT_EMAIL }}
+      AMA_VPN_ROOTS_JSON: ${{ vars.AMA_VPN_ROOTS_JSON }}
+      AMA_VPN_REVOKED_CLIENTS_JSON: ${{ vars.AMA_VPN_REVOKED_CLIENTS_JSON }}
+      AMA_USER_NODE_COUNT: ${{ vars.AMA_USER_NODE_COUNT }}
+      AMA_FOUNDATION_DEPLOYMENT: ${{ vars.AMA_FOUNDATION_DEPLOYMENT || 'ama-pilot-foundation' }}
+      AMA_AI_RESOURCE_GROUP: ${{ vars.AMA_AI_RESOURCE_GROUP || 'rg-ama-pilot-ai' }}
+      AMA_AI_DEPLOYMENT: ${{ vars.AMA_AI_DEPLOYMENT || 'ama-pilot-ai' }}
+      AMA_ACR_AGENT_POOL: ${{ vars.AMA_ACR_AGENT_POOL }}
+      AMA_ACR_BUILD_MODE: ${{ vars.AMA_ACR_BUILD_MODE || 'docker' }}
+      AMA_APP_NAMESPACE: ${{ vars.AMA_APP_NAMESPACE || 'ama-pilot' }}
+      AMA_APP_BUILD_CONTEXT: ${{ vars.AMA_APP_BUILD_CONTEXT || 'repository' }}
+      AMA_FOUNDRY_MODEL_DEPLOYMENT: ${{ vars.AMA_FOUNDRY_MODEL_DEPLOYMENT }}
+      CASE_CLIENT_ID: ${{ vars.CASE_CLIENT_ID }}
+      EVIDENCE_CLIENT_ID: ${{ vars.EVIDENCE_CLIENT_ID }}
+      SCORING_CLIENT_ID: ${{ vars.SCORING_CLIENT_ID }}
+      BFF_CLIENT_ID: ${{ vars.BFF_CLIENT_ID }}
+      # Isolate Azure/Docker cached credentials on the private runner.
+      AZURE_CONFIG_DIR: ${{ runner.temp }}/ama-azure-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.stage }}
+      DOCKER_CONFIG: ${{ runner.temp }}/ama-docker-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, API verified
+        continue-on-error: ${{ inputs.what-if-only }}
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5, API verified
+        continue-on-error: ${{ inputs.what-if-only }}
+        with:
+          python-version: "3.12"
+      # SHA lookup was blocked by GitHub organization SAML (403); do not invent a SHA.
+      - uses: azure/login@v2
+        continue-on-error: ${{ inputs.what-if-only }}
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Install local stage tooling
+        continue-on-error: ${{ inputs.what-if-only }}
+        env:
+          STAGE: ${{ inputs.stage }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$STAGE" in
+            foundation|ai) az bicep install --version v0.43.8 ;;
+            ml) az extension add --name ml --upgrade --yes ;;
+            app) python -m pip install 'PyYAML==6.0.2' ;;
+            *) exit 1 ;;
+          esac
+      - name: ARM what-if (advisory)
+        id: preview
+        if: ${{ inputs.stage == 'foundation' || inputs.stage == 'ai' }}
+        continue-on-error: true
+        env:
+          STAGE: ${{ inputs.stage }}
+        run: python deploy/bootstrap/pipeline.py preview --stage "$STAGE"
+      - name: Deploy stage
+        if: ${{ !inputs.what-if-only }}
+        env:
+          STAGE: ${{ inputs.stage }}
+        run: python deploy/bootstrap/pipeline.py deploy --stage "$STAGE"
+      - name: Download ML outputs (advisory evidence collection)
+        if: ${{ always() && inputs.stage == 'ml' && !inputs.what-if-only }}
+        continue-on-error: true
+        run: python deploy/bootstrap/pipeline.py ml-download
+      - name: Publish stage summary
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          PREVIEW_OUTCOME: ${{ steps.preview.outcome }}
+        run: python deploy/bootstrap/pipeline.py summary
+      - name: Publish stage evidence
+        if: ${{ always() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4, API verified
+        with:
+          name: pilot-${{ inputs.stage }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .pipeline-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Remove cached credentials
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: python
+        run: |
+          import os, shutil
+          for name in ("DOCKER_CONFIG", "AZURE_CONFIG_DIR"):
+              shutil.rmtree(os.environ[name], ignore_errors=True)

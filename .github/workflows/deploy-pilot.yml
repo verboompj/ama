@@ -1,0 +1,88 @@
+name: Deploy FDPO pilot
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Stage (individual stages reuse existing upstream deployments)
+        type: choice
+        options: [all, foundation, ai, ml, app]
+        default: all
+        required: true
+      what-if-only:
+        description: Preview ARM changes only; never build, train, apply, or create groups
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ama-fdpo-pilot
+  cancel-in-progress: false
+
+jobs:
+  validation:
+    uses: ./.github/workflows/ci-validate.yml
+    permissions:
+      contents: read
+
+  foundation:
+    needs: validation
+    if: ${{ always() && !cancelled() && (inputs.stage == 'all' || inputs.stage == 'foundation') }}
+    uses: ./.github/workflows/_pilot-stage.yml
+    with:
+      stage: foundation
+      what-if-only: ${{ inputs.what-if-only }}
+    secrets: inherit
+
+  ai:
+    needs: [validation, foundation]
+    if: ${{ always() && !cancelled() && (needs.foundation.result == 'success' || needs.foundation.result == 'skipped') && (inputs.stage == 'all' || inputs.stage == 'ai') }}
+    uses: ./.github/workflows/_pilot-stage.yml
+    with:
+      stage: ai
+      what-if-only: ${{ inputs.what-if-only }}
+    secrets: inherit
+
+  ml:
+    needs: [validation, foundation, ai]
+    if: ${{ always() && !cancelled() && !inputs.what-if-only && (needs.foundation.result == 'success' || needs.foundation.result == 'skipped') && (needs.ai.result == 'success' || needs.ai.result == 'skipped') && (inputs.stage == 'all' || inputs.stage == 'ml') }}
+    uses: ./.github/workflows/_pilot-stage.yml
+    with:
+      stage: ml
+      what-if-only: false
+    secrets: inherit
+
+  app:
+    needs: [validation, foundation, ai, ml]
+    if: ${{ always() && !cancelled() && !inputs.what-if-only && (needs.foundation.result == 'success' || needs.foundation.result == 'skipped') && (needs.ai.result == 'success' || needs.ai.result == 'skipped') && (needs.ml.result == 'success' || needs.ml.result == 'skipped') && (inputs.stage == 'all' || inputs.stage == 'app') }}
+    uses: ./.github/workflows/_pilot-stage.yml
+    with:
+      stage: app
+      what-if-only: false
+    secrets: inherit
+
+  summary:
+    if: ${{ always() }}
+    needs: [validation, foundation, ai, ml, app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Record orchestration outcomes
+        continue-on-error: true
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          PREVIEW: ${{ inputs.what-if-only }}
+        shell: python
+        run: |
+          import json, os
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("## Pilot orchestration\nValidation is advisory, not acceptance.\n\n")
+              for name, result in json.loads(os.environ["RESULTS"]).items():
+                  f.write(f"- {name}: {result['result']}\n")
+              if os.environ["PREVIEW"] == "true":
+                  f.write("\nML/app: NOT RUN (preview never trains or deploys apps). "
+                          "A fresh AI resource group cannot be previewed until it exists.\n")

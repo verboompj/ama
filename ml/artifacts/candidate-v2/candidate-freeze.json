@@ -1,0 +1,10 @@
+{
+  "decisionsHash": "377d6a098be779eb6f6303aec6f5cfe4af2ac9bcd809712656c0eabc16b86a66",
+  "fixedCandidate": "gradientBoosting; logistic and majority are comparisons only",
+  "independentAcceptance": "NOT RUN",
+  "modelHash": "0aa86ca413f9fa95a9e31f5bbc2d54455b0ae64b21ff22e63b5940b236c4c6ee",
+  "protocol": "Reproducible fitted training, reported synthetic-domain metrics and abstention; no numerical accuracy floor. No real-world accuracy claim.",
+  "testPartitionHash": "9deba81c0e3a9178129d70485189b38d18ee363a2d2009fd48019f3473a9131c",
+  "testPredictionsPerformedBeforeFreeze": false,
+  "trainingRunId": "synthetic-a5758f6de4bb9acb"
+}

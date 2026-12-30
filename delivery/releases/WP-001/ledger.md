@@ -49,6 +49,7 @@
 | FND-16 | PROPOSED | Naming direction and tag values/coverage accepted in the 21 October 2026 form; canonical values in [FND-16](decisions.md#fnd-16-naming-and-tagging). Exact names, corporate-policy verification, AKS-managed-resource coverage/exceptions, review/expiry and protection remain pending |
 | FND-17-FND-19 | OPEN | Later release/execution approvals unresolved; no deployment approval inferred |
 | FND-20 | ACCEPTED for planning | User accepted recommended empty-foundation scope and selected directions, 21 October 2026; [definition](definition.md). No exact expiring campaign, numeric cost or design release approved |
+| FND-24 | ACCEPTED | User instruction, 30 December 2026: for POC/pilot deployments validation is still performed and evidence captured but never blocks. Recorded as [advisory validation mode](../../multi-agent-framework.md#pilot--poc-advisory-validation-mode); the exhausted WP001-IAC-AUTHOR-CHECK 5/5 result stays recorded as an advisory finding, not a pass. Azure scope/identity boundaries unchanged |
 | FND-21 | ACCEPTED prospective application | User explicitly authorised targeted clarification and application; [non-author maintenance review](#maintenance-policy-acceptance) accepted the actual changes. Historical broad 5/5 bucket closed, no sixth execution; five-attempt limits remain for actual logical checks |
 
 ## Context Discovery: 21 October 2026

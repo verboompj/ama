@@ -1,0 +1,91 @@
+{
+  "acceptance": "Reproducible fitted training, reported synthetic-domain metrics and abstention; no numerical accuracy floor. No real-world accuracy claim.",
+  "acceptanceOwner": "Paul Verboom (assignment build-ml)",
+  "baseCommit": "5e812c3af411f4488b5e6936eb04590bd9f6d4d4",
+  "codeHashesRelativeToMl": {
+    "__init__.py": "d632ffd96571d4fa2dcee62ea627304bb76112cebb5bb1a0886ba9ff6fcbd60a",
+    "common.py": "d4c246183aa98a72fe1780bc39b1abfe8e3782876371c4038789513ebecd47e6",
+    "config.json": "bfbc583949d4aaf97268b2686109df839d042b7e394ab2b2b6f9e6e551243d1d",
+    "data.py": "382d4328cd0fcb549ec6d57263a463a2a3e5734623e0cab9a3f3a2b5b7dfb6af",
+    "environment/conda.yml": "d55572550eca786b05048c956134b5f0079e6416172feda1267ae25647af9517",
+    "jobs/generate-and-train.yml": "02b5fa23f7c24e60340bbed47a264423b490e6fb61b425b6b02076e42e5bc089",
+    "metrics.py": "4da0246741bab89133e6b051ea806d9b5b39e48e2633fe4de1c704d3aa7e1803",
+    "pipeline.py": "d476cb1c7729e5a3c1a0608780c029ef9ba2c062a83420b4ba1aca79ee2e0e43",
+    "requirements.txt": "44a24c773da4b60ca2b9141eae25e8a23a550c8531c6dbc81c54e2ae900bc816",
+    "run.py": "c70e505fab1055f9ff20fd63194af308baed4195c3e008e50146f3a37d6d3453",
+    "scoring/__init__.py": "50c1d24a4c71b67ab1de25d761aa69c84fe491bbd48c699e462fa84662040ea6",
+    "scoring/score.py": "9b4ecddcbfcd0a383bbd17108fe791f9b34f6b4a4097b0fa728e7de489a80a35",
+    "tests/test_pipeline.py": "77461b3dff72e544bd4f3ae245fb3ef75a0c93e851344a0043cf0710a0549154"
+  },
+  "config": {
+    "abstentionCost": 0.15,
+    "abstentionThresholds": [
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "acceptance": "Reproducible fitted training, reported synthetic-domain metrics and abstention; no numerical accuracy floor. No real-world accuracy claim.",
+    "calibrationTemperatures": [
+      0.65,
+      0.8,
+      1.0,
+      1.25,
+      1.6,
+      2.0
+    ],
+    "calibrationVersion": "temperature-grid-v1",
+    "classes": [
+      "BARLEY",
+      "GRASS",
+      "MAIZE",
+      "OTHER",
+      "WHEAT"
+    ],
+    "cutoffs": [
+      "2025-05-31",
+      "2025-06-30",
+      "2025-07-31",
+      "2025-09-30"
+    ],
+    "featureOrderVersion": "seasonal-prefix-v1",
+    "geometryVersion": "synthetic-grid-v1",
+    "gradientBoosting": {
+      "l2_regularization": 1.0,
+      "learning_rate": 0.08,
+      "max_iter": 60,
+      "max_leaf_nodes": 11
+    },
+    "holdings": 180,
+    "maxBoundaryFraction": 0.65,
+    "maxMissingFraction": 0.85,
+    "minOptical": 3,
+    "minRadar": 3,
+    "modelVersion": "crop-synthetic-gb-v1",
+    "parcelsPerHolding": 4,
+    "pipelineVersion": "synthetic-features-v1",
+    "region": "Sweden Central",
+    "replayAbsoluteTolerance": 1e-10,
+    "season": 2025,
+    "seed": 4701,
+    "taxonomyVersion": "synthetic-crops-v1"
+  },
+  "dependencies": {
+    "PyYAML": "6.0.3",
+    "joblib": "1.5.3",
+    "jsonschema": "4.26.0",
+    "numpy": "2.4.0",
+    "pytest": "9.0.2",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.0",
+    "threadpoolctl": "3.6.0"
+  },
+  "platform": "Windows-11-10.0.28000-SP0",
+  "python": "3.14.11",
+  "testUse": "one author report after candidate freeze; no independent verdict",
+  "threads": 1,
+  "trainingRunId": "synthetic-a5758f6de4bb9acb",
+  "worktree": "uncommitted author candidate; code hashes, not base commit alone, identify this run"
+}

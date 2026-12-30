@@ -1,0 +1,24 @@
+{
+  "authoritative": false,
+  "files": {
+    "candidate-freeze.json": "5dd5077ef16d1a8cc1964ecde1ad42f27dec868eb97719d9ebeb35fd607b2f65",
+    "candidate.joblib": "0aa86ca413f9fa95a9e31f5bbc2d54455b0ae64b21ff22e63b5940b236c4c6ee",
+    "config.json": "bfbc583949d4aaf97268b2686109df839d042b7e394ab2b2b6f9e6e551243d1d",
+    "crop-score.v1.schema.json": "4b9f6537ce7758fbc29146ea02230272ba943151a2677d67ee35caec605b7ae7",
+    "data/features.json": "efe89bba057141f74729aa59c674ddc0d574ee599dbbce5bf75c6fff0d15a00a",
+    "data/labels.json": "cbf18cb65154b0c6a6647420880d9723279f2357d423951f5b652aadf98c0ceb",
+    "data/observations.json": "6c4df0ae35efd4324c4b6ce995cda56a763d7539a92368a5e948333a95054f85",
+    "data/units.json": "6bcf261a4aa0655e23772f178f903d319bbd6f019a45c981b77284434aabcd3c",
+    "example-request.json": "0e806c31459c0a7e186032b7d5d962a8709157b930b93aa47bcdfc0f684d745d",
+    "manifests/calibration.json": "136cb08df7f959e342ae3cdd1284ae331c124403544a7fcf9d540a5ba64e93a9",
+    "manifests/dataset.json": "e23d34e203d42b9c5b0ff7e2800449ea3499c6ad502d544b7e520054945597a7",
+    "manifests/features.json": "fb2de41dbd02ac932b04465a1c35de19a29d1da7c05889150de1c63a3d2eeade",
+    "manifests/run.json": "d1135725199535a221e7b94d665e67b3411a0d587a925ea347483c36946e51e7",
+    "manifests/split.json": "2d296953ad0ad41e1e436a92a1d418ffb75c7652cbbed648d6dd2d4d44c2f030",
+    "manifests/taxonomy.json": "59ee01d7f3befeeba1e6835b8691b659410b4624747d40ffd953c62637a12e93",
+    "metrics.json": "236659c9a022133452a6ae26097d948681893225336aa4400beac2c15363c3dc",
+    "metrics.md": "4ed0abf79c04ffaafa2a8d53b0e0419f245a18420e9561713f0d2d19fe2a5c73",
+    "requirements-freeze.txt": "b6e37fd308d75f22c163a0894e6d7d2687b19920e44c7cc9693d87a3923b29ae"
+  },
+  "trainingRunId": "synthetic-a5758f6de4bb9acb"
+}

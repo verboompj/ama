@@ -1,0 +1,47 @@
+{
+  "counts": {
+    "class": {
+      "BARLEY": 151,
+      "GRASS": 132,
+      "MAIZE": 145,
+      "OTHER": 143,
+      "WHEAT": 149
+    },
+    "holdings": 180,
+    "observations": 18000,
+    "split": {
+      "test": 144,
+      "train": 432,
+      "validation": 144
+    },
+    "stress": {
+      "cloud-heavy": 173,
+      "normal": 547
+    },
+    "units": 720
+  },
+  "crs": "EPSG:3035",
+  "dataFiles": {
+    "features.json": "efe89bba057141f74729aa59c674ddc0d574ee599dbbce5bf75c6fff0d15a00a",
+    "labels.json": "cbf18cb65154b0c6a6647420880d9723279f2357d423951f5b652aadf98c0ceb",
+    "observations.json": "6c4df0ae35efd4324c4b6ce995cda56a763d7539a92368a5e948333a95054f85",
+    "units.json": "6bcf261a4aa0655e23772f178f903d319bbd6f019a45c981b77284434aabcd3c"
+  },
+  "exclusions": [],
+  "geometryChecks": [
+    "closed positive rectangles",
+    "unique geometry hashes",
+    "pairwise nonoverlap",
+    "cross-holding spacing >2km"
+  ],
+  "geometryVersion": "synthetic-grid-v1",
+  "licence": "repository LICENSE applies to generator; generated fictional records contain no third-party data",
+  "lowQualityPolicy": "retained in evaluation denominator; routed to abstention",
+  "officialParcel": false,
+  "outOfRegionOutOfTime": "not available; synthetic single-region single-season simulation",
+  "region": "Sweden Central",
+  "season": 2025,
+  "seed": 4701,
+  "source": "repository synthetic generator; no Copernicus/CLMS or external data used",
+  "version": "synthetic-features-v1"
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ama:scoring:crop-score:v1",
+  "title": "Synthetic-only crop score v1 request or response",
+  "description": "Non-authoritative synthetic Sweden Central 2025 pilot. UTC inclusive end-of-day cutoffs. Probabilities sum to 1 after inference, all zero when inferencePerformed=false. UNKNOWN and INSUFFICIENT_DATA are routing outcomes, not fitted crop classes. Geometry and feature lineage must be supplied by a trusted producer; schema cannot prove lineage.",
+  "oneOf": [
+    {"$ref": "#/$defs/request"},
+    {"$ref": "#/$defs/response"}
+  ],
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1, "maxLength": 200},
+    "crop": {"enum": ["BARLEY", "GRASS", "MAIZE", "OTHER", "WHEAT"]},
+    "nullableNumber": {"type": ["number", "null"]},
+    "reason": {
+      "enum": ["INSUFFICIENT_DATA", "LOW_QUALITY", "LOW_CONFIDENCE", "UNSUPPORTED_WINDOW", "UNSUPPORTED_SEASON", "INVALID_GEOMETRY_VERSION", "FEATURE_REFERENCE_UNRESOLVED", "FEATURE_REFERENCE_HASH_MISMATCH", "FEATURE_VERSION_MISMATCH", "FEATURE_CUTOFF_MISMATCH", "OUT_OF_DOMAIN"]
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["optical_count", "radar_count", "ndvi_mean", "ndvi_max_so_far", "ndvi_last", "ndvi_change", "ndvi_integral_so_far", "ndre_mean", "ndmi_mean", "vv_mean", "vh_mean", "radar_change", "cloud_fraction", "missing_fraction", "max_optical_gap_days", "prefix_days", "boundary_fraction"],
+      "properties": {
+        "optical_count": {"type": "integer", "minimum": 0, "maximum": 1000},
+        "radar_count": {"type": "integer", "minimum": 0, "maximum": 1000},
+        "ndvi_mean": {"$ref": "#/$defs/nullableNumber"},
+        "ndvi_max_so_far": {"$ref": "#/$defs/nullableNumber"},
+        "ndvi_last": {"$ref": "#/$defs/nullableNumber"},
+        "ndvi_change": {"$ref": "#/$defs/nullableNumber"},
+        "ndvi_integral_so_far": {"$ref": "#/$defs/nullableNumber"},
+        "ndre_mean": {"$ref": "#/$defs/nullableNumber"},
+        "ndmi_mean": {"$ref": "#/$defs/nullableNumber"},
+        "vv_mean": {"$ref": "#/$defs/nullableNumber"},
+        "vh_mean": {"$ref": "#/$defs/nullableNumber"},
+        "radar_change": {"$ref": "#/$defs/nullableNumber"},
+        "cloud_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "missing_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "max_optical_gap_days": {"type": "number", "minimum": 0, "maximum": 400},
+        "prefix_days": {"type": "number", "minimum": 0, "maximum": 400},
+        "boundary_fraction": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "inlineFeatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["featureOrderVersion", "asOfDate", "availabilityCutoff", "values"],
+      "properties": {
+        "featureOrderVersion": {"$ref": "#/$defs/identifier"},
+        "asOfDate": {"type": "string", "format": "date"},
+        "availabilityCutoff": {"type": "string", "format": "date-time"},
+        "values": {"$ref": "#/$defs/values"}
+      }
+    },
+    "referenceFeatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "sha256"],
+      "properties": {
+        "ref": {"type": "string", "minLength": 1, "maxLength": 2048},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysisUnitId", "geometryVersion", "season", "asOfDate", "features"],
+      "properties": {
+        "analysisUnitId": {"$ref": "#/$defs/identifier"},
+        "geometryVersion": {"$ref": "#/$defs/identifier"},
+        "season": {"type": "integer", "minimum": 2000, "maximum": 2200},
+        "asOfDate": {"type": "string", "format": "date"},
+        "features": {"oneOf": [{"$ref": "#/$defs/inlineFeatures"}, {"$ref": "#/$defs/referenceFeatures"}]}
+      }
+    },
+    "probabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["BARLEY", "GRASS", "MAIZE", "OTHER", "WHEAT"],
+      "properties": {
+        "BARLEY": {"type": "number", "minimum": 0, "maximum": 1},
+        "GRASS": {"type": "number", "minimum": 0, "maximum": 1},
+        "MAIZE": {"type": "number", "minimum": 0, "maximum": 1},
+        "OTHER": {"type": "number", "minimum": 0, "maximum": 1},
+        "WHEAT": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysisUnitId", "geometryVersion", "season", "asOfDate", "probabilities", "topClass", "alternatives", "quality", "abstained", "abstentionReason", "provenance", "nonAuthoritative", "syntheticDomainOnly"],
+      "properties": {
+        "analysisUnitId": {"$ref": "#/$defs/identifier"},
+        "geometryVersion": {"$ref": "#/$defs/identifier"},
+        "season": {"type": "integer"},
+        "asOfDate": {"type": "string", "format": "date"},
+        "probabilities": {"$ref": "#/$defs/probabilities"},
+        "topClass": {"enum": ["BARLEY", "GRASS", "MAIZE", "OTHER", "WHEAT", "UNKNOWN"]},
+        "alternatives": {
+          "type": "array", "maxItems": 5,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["class", "probability"],
+            "properties": {"class": {"$ref": "#/$defs/crop"}, "probability": {"type": "number", "minimum": 0, "maximum": 1}}
+          }
+        },
+        "quality": {
+          "type": "object", "additionalProperties": false,
+          "required": ["inferencePerformed", "opticalCount", "radarCount", "missingFraction", "boundaryFraction"],
+          "properties": {
+            "inferencePerformed": {"type": "boolean"},
+            "opticalCount": {"type": ["integer", "null"], "minimum": 0},
+            "radarCount": {"type": ["integer", "null"], "minimum": 0},
+            "missingFraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+            "boundaryFraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+          }
+        },
+        "abstained": {"type": "boolean"},
+        "abstentionReason": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/reason"}]},
+        "nonAuthoritative": {"const": true},
+        "syntheticDomainOnly": {"const": true},
+        "provenance": {
+          "type": "object", "additionalProperties": false,
+          "required": ["modelVersion", "calibrationVersion", "featureOrderVersion", "taxonomyVersion", "trainingRunId", "modelSha256", "featurePayloadSha256"],
+          "properties": {
+            "modelVersion": {"$ref": "#/$defs/identifier"},
+            "calibrationVersion": {"$ref": "#/$defs/identifier"},
+            "featureOrderVersion": {"$ref": "#/$defs/identifier"},
+            "taxonomyVersion": {"$ref": "#/$defs/identifier"},
+            "trainingRunId": {"$ref": "#/$defs/identifier"},
+            "modelSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "featurePayloadSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"abstained": {"const": true}}},
+          "then": {"properties": {"topClass": {"const": "UNKNOWN"}, "abstentionReason": {"$ref": "#/$defs/reason"}}},
+          "else": {"properties": {"topClass": {"$ref": "#/$defs/crop"}, "abstentionReason": {"type": "null"}}}
+        }
+      ]
+    }
+  }
+}

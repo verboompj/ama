@@ -1,0 +1,394 @@
+openapi: 3.1.0
+info:
+  title: AMA synthetic pilot APIs
+  version: 1.0.0
+  description: |
+    Synthetic data only. X-Pilot-Persona is a selectable demo identity, NOT authentication.
+    All mutations require Idempotency-Key (scoped to persona and operation).
+    Reuse with identical body returns the original receipt; different body returns 409.
+    X-Correlation-ID is echoed if valid, otherwise generated. No automatic retries.
+    Direct dependency calls have a 1s connect / 3s operation timeout; BFF uses 1s / 4s,
+    except local-scoring POST uses 1s / 30s to cover the numerical runtime cold import.
+    Clients may retry network failures with the SAME key/body, never with a new key.
+    Rules are synthetic-workflow.v1, not legislation. An UNKNOWN result never decides a case.
+servers:
+  - url: http://127.0.0.1:8001
+    description: case-api; evidence uses 8002, scoring 8003, BFF 8000
+security:
+  - PilotPersona: []
+paths:
+  /healthz:
+    get:
+      security: []
+      responses:
+        "200": {description: Process healthy, NOT proof dependencies are available}
+  /v1/cases:
+    post:
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CreateCase"}
+      responses:
+        "200": {$ref: "#/components/responses/Case"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/cases/{case_id}:
+    parameters: [{$ref: "#/components/parameters/CaseId"}]
+    get:
+      responses:
+        "200": {$ref: "#/components/responses/Case"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/cases/{case_id}/commands:
+    parameters: [{$ref: "#/components/parameters/CaseId"}]
+    post:
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Command"}
+      responses:
+        "200": {$ref: "#/components/responses/Case"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/cases/{case_id}/evidence:
+    parameters: [{$ref: "#/components/parameters/CaseId"}]
+    post:
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expectedVersion, evidenceId]
+              properties:
+                expectedVersion: {type: integer, minimum: 1}
+                evidenceId: {type: string, pattern: "^[a-f0-9-]{36}$"}
+      responses:
+        "200": {$ref: "#/components/responses/Case"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/cases/{case_id}/treasury/mock-reconcile:
+    parameters: [{$ref: "#/components/parameters/CaseId"}]
+    post:
+      description: Staff-only synthetic reconciliation; no execution or actual ledger.
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expectedVersion, transactionReference, status]
+              properties:
+                expectedVersion: {type: integer, minimum: 1}
+                transactionReference: {type: string, pattern: "^MOCK-[A-Za-z0-9-]{1,80}$"}
+                status: {enum: [SETTLED_MOCK, FAILED_MOCK]}
+      responses:
+        "200": {$ref: "#/components/responses/Case"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/rules:
+    get:
+      responses:
+        "200":
+          description: Synthetic deterministic workflow policy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, synthetic, farmerEvidenceMandatory, humanOutcomeRequired, treasury, UNKNOWN]
+                properties:
+                  version: {const: synthetic-workflow.v1}
+                  synthetic: {const: true}
+                  farmerEvidenceMandatory: {const: false}
+                  humanOutcomeRequired: {const: true}
+                  treasury: {const: mock-only}
+                  UNKNOWN: {type: string}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/evidence:
+    servers: [{url: "http://127.0.0.1:8002"}]
+    post:
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Manifest"}
+      responses:
+        "200": {$ref: "#/components/responses/Evidence"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/evidence/{evidence_id}:
+    servers: [{url: "http://127.0.0.1:8002"}]
+    parameters: [{$ref: "#/components/parameters/EvidenceId"}]
+    get:
+      responses:
+        "200": {$ref: "#/components/responses/Evidence"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/evidence/{evidence_id}/accepted:
+    servers: [{url: "http://127.0.0.1:8002"}]
+    parameters: [{$ref: "#/components/parameters/EvidenceId"}]
+    get:
+      description: Returns 409 until complete pinned, clean synthetic scan and finalisation.
+      responses:
+        "200": {$ref: "#/components/responses/Evidence"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/evidence/{evidence_id}/objects:
+    servers: [{url: "http://127.0.0.1:8002"}]
+    parameters: [{$ref: "#/components/parameters/EvidenceId"}]
+    put:
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Upload"}
+      responses:
+        "200": {$ref: "#/components/responses/Evidence"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/evidence/{evidence_id}/{operation}:
+    servers: [{url: "http://127.0.0.1:8002"}]
+    parameters:
+      - {$ref: "#/components/parameters/EvidenceId"}
+      - {name: operation, in: path, required: true, schema: {enum: [pin, scan, finalise]}}
+    post:
+      description: Scan is scanner-1 only; pin/finalise require case-scoped farmer/staff.
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        "200": {$ref: "#/components/responses/Evidence"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/predictions:
+    servers: [{url: "http://127.0.0.1:8003"}]
+    post:
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ScoreRequest"}
+      responses:
+        "200": {$ref: "#/components/responses/Prediction"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/predictions/{prediction_id}:
+    servers: [{url: "http://127.0.0.1:8003"}]
+    parameters:
+      - {name: prediction_id, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: asOfDate, in: query, required: true, schema: {type: string}}
+    get:
+      responses:
+        "200": {$ref: "#/components/responses/Prediction"}
+        default: {$ref: "#/components/responses/Error"}
+  /v1/guidance:
+    servers: [{url: "http://127.0.0.1:8000"}]
+    post:
+      description: Offline hosted-agent fallback only; no fabricated model answer.
+      parameters: [{$ref: "#/components/parameters/Idempotency"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [caseId, question]
+              properties:
+                caseId: {type: string, pattern: "^[a-f0-9-]{36}$"}
+                question: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        "200":
+          description: Durable conversation ownership/fallback receipt
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, version, owner, caseId, status, answer, citations, limitations, nextAction, promptVersion]
+                properties:
+                  id: {type: string, format: uuid}
+                  version: {const: 1}
+                  owner: {type: string}
+                  caseId: {type: string}
+                  status: {const: FOUNDRY_UNAVAILABLE}
+                  answer: {type: string}
+                  citations: {type: array, maxItems: 0}
+                  limitations: {type: array, items: {type: string}}
+                  nextAction: {const: HUMAN_REVIEW}
+                  promptVersion: {const: pilot-agent.v1}
+        default: {$ref: "#/components/responses/Error"}
+components:
+  securitySchemes:
+    PilotPersona:
+      type: apiKey
+      in: header
+      name: X-Pilot-Persona
+      description: "DEMO selector only: farmer-1, farmer-2, staff-1, agent-decision, scanner-1. Not a secret."
+  parameters:
+    Idempotency:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, pattern: "^[a-zA-Z0-9._-]{1,100}$"}
+    CaseId:
+      name: case_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    EvidenceId:
+      name: evidence_id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    Error:
+      description: "400 missing key; 401 missing persona; 403 denied; 404 missing; 409 conflict/quarantine; 422 invalid; 503 degraded."
+      headers:
+        X-Correlation-ID:
+          schema: {type: string}
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [version, code, message, correlationId]
+                properties:
+                  version: {const: "1"}
+                  code: {type: string}
+                  message: {type: string}
+                  correlationId: {type: string}
+    Case:
+      description: Durable case receipt
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Case"}
+    Evidence:
+      description: Evidence metadata only; raw quarantined content is never returned
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Evidence"}
+    Prediction:
+      description: Prediction receipt; UNKNOWN carries reason and human fallback
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Prediction"}
+  schemas:
+    CreateCase:
+      type: object
+      additionalProperties: false
+      required: [analysisUnitId, geometryVersion, season]
+      properties:
+        analysisUnitId: {type: string, pattern: "^synthetic-[A-Za-z0-9-]{1,60}$"}
+        geometryVersion: {type: string, minLength: 1, maxLength: 80}
+        season: {type: integer, minimum: 2020, maximum: 2100}
+    Command:
+      type: object
+      additionalProperties: false
+      required: [expectedVersion, action, reason]
+      properties:
+        expectedVersion: {type: integer, minimum: 1}
+        action: {enum: [submit, request_human_review, approve, adverse]}
+        reason: {type: string, minLength: 1, maxLength: 1000}
+        controlsCompleted: {type: boolean, default: false}
+        approvalReference: {type: string, maxLength: 200, default: ""}
+        noticeReference: {type: string, maxLength: 200, default: ""}
+        responseReference: {type: string, maxLength: 200, default: ""}
+        appealRoute: {type: string, maxLength: 200, default: ""}
+    Case:
+      type: object
+      required: [id, version, owner, analysisUnitId, geometryVersion, season, state, ruleVersion, evidenceIds, history, payment, synthetic]
+      properties:
+        id: {type: string, format: uuid}
+        version: {type: integer, minimum: 1}
+        owner: {type: string}
+        analysisUnitId: {type: string}
+        geometryVersion: {type: string}
+        season: {type: integer}
+        state: {enum: [DRAFT, REVIEW, APPROVED, ADVERSE]}
+        ruleVersion: {const: synthetic-workflow.v1}
+        evidenceIds: {type: array, items: {type: string}}
+        history: {type: array, items: {type: object}}
+        payment: {enum: [NOT_SUBMITTED, SETTLED_MOCK, FAILED_MOCK]}
+        transactionReference: {type: string}
+        synthetic: {const: true}
+    ObjectPin:
+      type: object
+      additionalProperties: false
+      required: [name, sha256, size, version]
+      properties:
+        name: {type: string, pattern: '^[A-Za-z0-9_-]{1,60}\.txt$'}
+        sha256: {type: string, pattern: "^[a-f0-9]{64}$"}
+        size: {type: integer, minimum: 0, maximum: 65536}
+        version: {type: string, pattern: "^[A-Za-z0-9_-]{1,60}$"}
+    Manifest:
+      type: object
+      additionalProperties: false
+      required: [caseId, objects]
+      properties:
+        caseId: {type: string, pattern: "^[a-f0-9-]{36}$"}
+        manifestVersion: {const: "1", default: "1"}
+        objects:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items: {$ref: "#/components/schemas/ObjectPin"}
+    Upload:
+      type: object
+      additionalProperties: false
+      required: [name, version, contentBase64]
+      properties:
+        name: {type: string, maxLength: 80}
+        version: {type: string, maxLength: 60}
+        contentBase64: {type: string, maxLength: 87384}
+    Evidence:
+      type: object
+      required: [id, caseId, version, manifestVersion, objects, state, scans, scanMode]
+      properties:
+        id: {type: string, format: uuid}
+        caseId: {type: string}
+        version: {type: integer, minimum: 1}
+        manifestVersion: {const: "1"}
+        objects: {type: array, items: {$ref: "#/components/schemas/ObjectPin"}}
+        state: {enum: [QUARANTINE, PINNED, FINALISED]}
+        scans: {type: object, additionalProperties: {enum: [CLEAN_SYNTHETIC, REJECTED]}}
+        scanMode: {const: synthetic-fixture-only}
+        manifestHash: {type: string, pattern: "^[a-f0-9]{64}$"}
+    ScoreRequest:
+      type: object
+      additionalProperties: false
+      required: [caseId, analysisUnitId, geometryVersion, season, asOfDate, features]
+      properties:
+        caseId: {type: string, pattern: "^[a-f0-9-]{36}$"}
+        analysisUnitId: {type: string, minLength: 1, maxLength: 80}
+        geometryVersion: {type: string, minLength: 1, maxLength: 80}
+        season: {type: integer, minimum: 2020, maximum: 2100}
+        asOfDate: {type: string, format: date}
+        features:
+          type: object
+          description: ML-owned envelope; adapter validates crop-score.v1 request, otherwise returns UNKNOWN.
+    Prediction:
+      type: object
+      required: [id, version, caseId, analysisUnitId, geometryVersion, season, asOfDate, status, reason, result, nextAction, contractVersion, correlationId]
+      properties:
+        id: {type: string, format: uuid}
+        version: {const: 1}
+        caseId: {type: string}
+        analysisUnitId: {type: string}
+        geometryVersion: {type: string}
+        season: {type: integer}
+        asOfDate: {type: string}
+        status: {enum: [AVAILABLE, UNKNOWN]}
+        reason: {type: [string, "null"]}
+        result:
+          oneOf:
+            - {type: "null"}
+            - {$ref: "../scoring/crop-score.v1.schema.json#/$defs/response"}
+        nextAction: {enum: [HUMAN_REVIEW, CONTINUE_OTHER_CONTROLS]}
+        contractVersion: {const: crop-score.v1}
+        correlationId: {type: string}
