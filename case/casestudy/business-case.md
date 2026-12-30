@@ -4,9 +4,15 @@
 The figures below are the selected design budget and benefit assumptions for the
 case, not a statistical cost-confidence interval. The
 [original brief](../case-study-47.md) and
-[preserved presentation 1.1](../../presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.1.pptx)
-remain unchanged. The current [presentation 1.2](../../presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.2.pptx)
-uses this security-inclusive budget instead of the earlier low/base/high range.
+[preserved presentation 1.1](../../presentations/field-and-file/old/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.1.pptx)
+remain unchanged. [Presentation 1.2](../../presentations/field-and-file/old/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.2.pptx)
+used this security-inclusive budget instead of the earlier low/base/high range.
+
+**Later presentation scenario:** [version 1.5](../../presentations/field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.5.pptx)
+replaces the adoption allowance with an illustrative national training and
+support programme. Its EUR 13.64m adoption budget, EUR 16.13m three-year TCO
+and 136% ROI scenario supersede the figures below for that presentation only;
+assumptions and exclusions are recorded in its speaker notes.
 
 ## Executive decision
 

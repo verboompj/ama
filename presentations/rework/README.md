@@ -24,7 +24,7 @@ slide edits, changes to financial assumptions, architecture changes, deployments
 data acquisition or model execution. Research execution and subsequent rework
 remain separate next steps for user agreement.
 
-Preserve the current [presentation 1.2](../field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.2.pptx),
+Preserve the then-current [presentation 1.2](../field-and-file/old/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.2.pptx),
 the [original case brief](../../case/case-study-47.md), source scan and rubric.
 Existing participant documents are inputs to challenge, not public evidence about
 a real Hungarian paying agency.
@@ -311,7 +311,7 @@ for a source that merely confirms the existing percentages.
 
 ## Existing inputs, not new public research
 
-- [Current presentation](../field-and-file/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.2.pptx)
+- [Presentation 1.2, the plan's original input](../field-and-file/old/Field%20%26%20File%20-%20Agentic%20CAP%20Verification%201.2.pptx)
 - [Original fictional case brief](../../case/case-study-47.md)
 - [Current investment, benefits and adoption case](../../case/casestudy/business-case.md)
 - [Claim and payment calendar](../../docs/research/cap-claim-and-payment-calendar.md)
