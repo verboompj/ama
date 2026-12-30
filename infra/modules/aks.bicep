@@ -29,6 +29,7 @@ resource cluster 'Microsoft.ContainerService/managedClusters@2026-03-01' = {
   }
   properties: {
     supportPlan: 'KubernetesOfficial'
+    dnsPrefix: 'aks-ama-poc-sec'
     kubernetesVersion: version
     nodeResourceGroup: 'rg-ama-poc-sec-aksnodes'
     nodeProvisioningProfile: { mode: 'Manual' }
